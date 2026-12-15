@@ -27,13 +27,13 @@ class TestSaleOrderStore(TransactionCase):
             }
         )
 
-    def test_read_other_store_order_but_not_choose_or_edit_it(self):
+    def test_see_other_store_order_but_not_edit_it(self):
         order = self.order_other.with_user(self.store_user)
         # Opening an order of another store by id works, as up to 16.0
         self.assertEqual(order.read(["name"])[0]["name"], self.order_other.name)
-        # Searching orders stays filtered by store
+        # Listing and searching orders of other stores works too, as up to 16.0
         orders = self.env["sale.order"].with_user(self.store_user).search([])
-        self.assertNotIn(self.order_other, orders)
+        self.assertIn(self.order_other, orders)
         # Editing orders of another store stays forbidden
         with self.assertRaises(AccessError):
             order.write({"client_order_ref": "Not allowed"})
